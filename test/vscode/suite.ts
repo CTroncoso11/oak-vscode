@@ -218,11 +218,15 @@ const DRAWING: Tests = {
   async 'a note shows a page of a file, and follows it while it is written'() {
     await api();
     const note = await workspace.openTextDocument(inProject('notes/note.md'));
+    let html = '';
     const drawing = (): Promise<string> =>
       until('the drawing of the file', async () => {
-        const html = await commands.executeCommand<string>('markdown.api.render', note);
+        html = await commands.executeCommand<string>('markdown.api.render', note);
         const [, data] = /<img src="data:image\/svg\+xml;base64,([^"]+)"/.exec(html) ?? [];
         return data !== undefined && textOf(Uint8Array.from(atob(data), (char) => char.charCodeAt(0)));
+      }).catch((error: unknown) => {
+        const seen = html.slice(html.indexOf('oak-diagram')).replace(/\s+/g, ' ').slice(0, 600);
+        throw new Error(`${String(error)}. The note ${note.uri.toString()}, in ${workspace.workspaceFolders?.map(({ uri }) => uri.toString()).join()}, shows: ${seen}`);
       });
     assert.ok((await drawing()).includes('Tomorrow'), 'it is the page that the note asks for');
     const file = await workspace.openTextDocument(inProject('maps/shop.oak'));
