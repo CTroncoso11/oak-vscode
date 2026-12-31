@@ -49,7 +49,7 @@ export class MarkdownDrawings implements Disposable {
       const order = tokens.slice(0, index).filter(({ type, info }) => type === 'fence' && isOakFence(info)).length;
       const note = noteOf(env);
       // VS Code keeps the tokens of a note and shows them many times.
-      if (!token.attrGet('class')?.split(' ').includes('oak-diagram')) token.attrJoin('class', 'oak-diagram');
+      if (!String(token.attrGet('class') ?? '').split(' ').includes('oak-diagram')) token.attrJoin('class', 'oak-diagram');
       return `<div${self.renderAttrs(token)}>${this.htmlOf(token.content, /\sanimated\b/.test(token.info), note, order)}</div>\n`;
     };
     return md;
