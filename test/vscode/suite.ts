@@ -51,7 +51,7 @@ const inProject = (path: string): Uri => {
   return Uri.joinPath(folder.uri, path);
 };
 
-const ID = 'openarchkit.oak-diagrams';
+const ID = 'ctroncoso.oak-diagrams';
 const GOOD = 'architecture right format 4\nweb "Web" [tech: react, fill: "#e0f2fe"]\napi "API" [tech: nestjs]\nweb -> api : asks\n\nanimate scene\n  step : "It goes" hold 1s\n    show api\n';
 const WRONG = GOOD.replace('web -> api', 'web -> apy');
 

@@ -41,10 +41,12 @@ First public release. Write a diagram as text and see it drawn beside your code,
 
 ### Install
 
-Download `oak-diagrams.vsix` from the [release page](https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0) and run:
+From the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ctroncoso.oak-diagrams), or with:
 
 ```sh
-code --install-extension oak-diagrams.vsix
+code --install-extension ctroncoso.oak-diagrams
 ```
+
+The `oak-diagrams.vsix` file of this release is for a manual install.
 
 [0.2.0]: https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0

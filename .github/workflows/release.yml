@@ -38,8 +38,8 @@ jobs:
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: oak-diagrams.vsix
+      # The Marketplace trusts this file of this repository, so there is no key to keep. It goes first: if it fails, there is no release.
+      - run: yarn vsce publish --oidc --skip-duplicate --packagePath oak-diagrams.vsix
       - run: gh release create "$GITHUB_REF_NAME" oak-diagrams.vsix --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
-      # The Marketplace trusts this file of this repository, so there is no key to keep.
-      - run: yarn vsce publish --oidc --packagePath oak-diagrams.vsix

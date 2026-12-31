@@ -6,7 +6,9 @@ Write a diagram as text and see it drawn, and moving, while you write.
 
 ## Install
 
-Download `oak-diagrams.vsix` from the [last release](https://github.com/CTroncoso11/oak-vscode/releases/latest) and run `code --install-extension oak-diagrams.vsix`.
+Look for **Oak Diagrams** in the Extensions view, or take it from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=ctroncoso.oak-diagrams).
+
+Without the Marketplace, download `oak-diagrams.vsix` from the [last release](https://github.com/CTroncoso11/oak-vscode/releases/latest) and run `code --install-extension oak-diagrams.vsix`.
 
 ## Start
 
