@@ -97,4 +97,24 @@ describe('Pieces', () => {
     expect(new Pieces('mindmap format 4\nroot Idea\n  One\n  Two\n').drawn({ id: '0.1', path: 'root.children.1' })?.line).toBe(3);
     expect(new Pieces(SHOP).drawn({ id: 'nobody' })).toBeUndefined();
   });
+
+  const PORTS = 'architecture right format 6\ntemplate service [w: 210]\n  port sql [side: right]\norders "Orders" [as: service]\nold.db "Old"\nbase "Data"\norders.sql -> base\nold.db -> base\n';
+
+  it('knows a box that is named with one of its ports', () => {
+    const pieces = new Pieces(PORTS);
+    const orders = pieces.all.find(({ name }) => name === 'orders');
+    expect(orders && pieces.renamed(orders, 'sales')).toEqual([
+      { line: 3, from: 0, to: 6 },
+      { line: 6, from: 0, to: 6 },
+    ]);
+    expect(pieces.wordAt(6, 3)?.name).toBe('orders');
+    expect(pieces.wordAt(6, 9)).toBeUndefined();
+  });
+
+  it('does not cut a name that has a dot of its own', () => {
+    const pieces = new Pieces(PORTS);
+    expect(pieces.wordAt(7, 1)?.name).toBe('old.db');
+    const old = pieces.all.find(({ name }) => name === 'old.db');
+    expect(old && pieces.usesOf(old).map(({ line, to }) => [line, to])).toEqual([[4, 6], [7, 6]]);
+  });
 });

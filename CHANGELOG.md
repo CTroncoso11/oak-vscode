@@ -2,6 +2,22 @@
 
 All notable changes to Oak Diagrams for VS Code.
 
+## [0.2.1] - 2026-12-31
+
+### Highlights
+
+- **New engine: oak-format 0.10.0.** Large drawings appear sooner: in our tests, a diagram with 150 boxes went from 59 ms to 19 ms.
+- **Design your own boxes.** `format 6` adds elements with parts and ports. Write the element once, and connect boxes at an exact point, as in `orders.sql -> base`. See the [guide](https://github.com/CTroncoso11/oak-format/blob/main/docs/en/elements.md).
+
+### Features
+
+- Rename (`F2`), go to definition (`F12`) and find references also work on a box that is named with one of its ports.
+- Syntax colors for `part` and `port`.
+
+### Upgrading
+
+- VS Code updates the extension by itself. Your `.oak` files need no changes.
+
 ## [0.2.0] - 2026-12-31
 
 First public release. Write a diagram as text and see it drawn beside your code, with nothing sent to the network.
@@ -49,4 +65,5 @@ code --install-extension ctroncoso.oak-diagrams
 
 The `oak-diagrams.vsix` file of this release is for a manual install.
 
+[0.2.1]: https://github.com/CTroncoso11/oak-vscode/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0

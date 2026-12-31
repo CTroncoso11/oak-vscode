@@ -86,7 +86,8 @@ export class Pieces {
     for (const { from, to, tone } of tonesOf(this.text)[line] ?? []) {
       if (column < from || column > to || !['id', 'value', 'key'].includes(tone)) continue;
       const dot = text[from] === '.' ? 1 : 0;
-      return { name: text.slice(from + dot, to), line, from: from + dot, to };
+      const end = tone === 'id' ? this.endOfBox(text, from, to) : to;
+      return column > end ? undefined : { name: text.slice(from + dot, end), line, from: from + dot, to: end };
     }
     return undefined;
   }
@@ -120,7 +121,11 @@ export class Pieces {
       ...[...textsIn(this.read.data)].flatMap(({ path, text }) => (path.at(-1) === 'name' && text === piece.name ? (this.spanOf(path, text) ?? []) : [])),
     ];
     const words = tonesOf(this.text).flatMap((tokens, line) =>
-      tokens.flatMap(({ from, to, tone }): Span[] => (tone === 'id' && this.lines[line]?.slice(from, to) === piece.name ? [{ line, from, to }] : [])),
+      tokens.flatMap(({ from, to, tone }): Span[] => {
+        const text = this.lines[line] ?? '';
+        const end = tone === 'id' ? this.endOfBox(text, from, to) : to;
+        return tone === 'id' && text.slice(from, end) === piece.name ? [{ line, from, to: end }] : [];
+      }),
     );
     const fields = [...textsIn(this.read.data)].flatMap(({ path, text }) => (text === piece.name && this.names(path, text) ? (this.spanOf(path, text) ?? []) : []));
     const found = [piece.at, ...words, ...fields].filter((span) => isHere(span) && !others.some((other) => same(other, span)));
@@ -136,6 +141,14 @@ export class Pieces {
     const text = lines.join('\n');
     const isSame = sameBut(this.read.data, parseOak(text).data, piece.name, name) && analyze(text, 'oak').problems.length === analyze(this.text, 'oak').problems.length;
     return isSame ? uses : undefined;
+  }
+
+  /** Where the name of a box ends in `orders.sql`, which names one of its ports. A name may also have a dot of its own. */
+  private endOfBox(text: string, from: number, to: number): number {
+    const word = text.slice(from, to);
+    const dot = word.lastIndexOf('.');
+    const isNamed = (name: string): boolean => this.all.some((piece) => piece.name === name);
+    return dot > 0 && !isNamed(word) && isNamed(word.slice(0, dot)) ? from + dot : to;
   }
 
   private pageAt(line: number): Piece | undefined {
@@ -162,7 +175,10 @@ export class Pieces {
 
 /** Whether two data are equal, with the new name in the places of the old one. */
 function sameBut(before: unknown, after: unknown, name: string, next: string): boolean {
-  if (typeof before === 'string') return before === after || (before === name && after === next);
+  if (typeof before === 'string') {
+    // The end of a connection may also say a port: `orders.sql`.
+    return before === after || (before === name && after === next) || (before.startsWith(`${name}.`) && after === next + before.slice(name.length));
+  }
   if (typeof before !== 'object' || before === null || typeof after !== 'object' || after === null) return before === after;
   const old = Object.entries(before);
   const now = Object.entries(after);

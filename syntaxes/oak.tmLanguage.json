@@ -42,7 +42,7 @@
       "captures": { "1": { "name": "keyword.control.oak" } }
     },
     "word": {
-      "match": "^\\s*(title|kicker|lead|lang|aspect|iconColor|legend|direction|positions|page|color|style|motion|packet|icon|shape|comment|animate|scenario|dataset|body|trace|heat|on|data|value|template|transition|effect|package|reply|step|send|play|set|show|hide|at|run|count|write|camera|insert|update|delete|select|columns|row|endpoint|palette|zone|lane|start|end|action|decision|fork|note|namespace|entity|section|marker|commit|branch|checkout|merge|root|unit|categories|series|participant|actor|alt|else|opt|loop|par|choice|join|history|partitions|event|group|screen|column|card|button|input|text)(?=\\s|$)(?!\\s+(?:[\"\\[]|[<|{}*ox]*(?:--|->|\\.\\.)))",
+      "match": "^\\s*(title|kicker|lead|lang|aspect|iconColor|legend|direction|positions|page|color|style|motion|packet|icon|shape|comment|animate|scenario|dataset|body|trace|heat|on|data|value|template|part|port|transition|effect|package|reply|step|send|play|set|show|hide|at|run|count|write|camera|insert|update|delete|select|columns|row|endpoint|palette|zone|lane|start|end|action|decision|fork|note|namespace|entity|section|marker|commit|branch|checkout|merge|root|unit|categories|series|participant|actor|alt|else|opt|loop|par|choice|join|history|partitions|event|group|screen|column|card|button|input|text)(?=\\s|$)(?!\\s+(?:[\"\\[]|[<|{}*ox]*(?:--|->|\\.\\.)))",
       "captures": { "1": { "name": "keyword.other.oak" } }
     },
     "number": { "name": "constant.numeric.oak", "match": "(?<![\\w.-])-?\\d+(?:\\.\\d+)?(?:ms|s|d|w|%)?(?![\\w.-])" }
