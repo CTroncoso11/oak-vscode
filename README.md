@@ -69,7 +69,7 @@ yarn package        # makes the .vsix
 
 ## Publish
 
-A tag with the version of `package.json`, like `0.2.0`, makes the release in GitHub, with its notes from `CHANGELOG.md`. With the secret `VSCE_PAT` in the repository, it also goes to the Marketplace.
+A tag with the version of `package.json`, like `0.2.0`, makes the release in GitHub, with its notes from `CHANGELOG.md`. It also goes to the Marketplace, where the publisher has a Trusted Publishing policy for `release.yml`.
 
 ## Licence
 

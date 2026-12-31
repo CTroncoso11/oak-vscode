@@ -24,10 +24,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: corepack enable
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # After Node, or Windows keeps the old yarn of the system.
+      - run: corepack enable
+      - run: yarn --version
       - run: yarn install --immutable
       - run: yarn typecheck
       - run: yarn build

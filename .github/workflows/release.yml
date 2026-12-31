@@ -1,6 +1,6 @@
 name: Release
 
-# A tag with the version, like 0.2.0, makes the release. With the secret VSCE_PAT, the token of the publisher, it also goes to the Marketplace.
+# A tag with the version, like 0.2.0, makes the release and sends it to the Marketplace.
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
@@ -21,10 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: corepack enable
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # After Node, or Windows keeps the old yarn of the system.
+      - run: corepack enable
+      - run: yarn --version
       - name: The tag is the version of package.json
         run: test "$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - name: The notes are the ones of this version in the changelog
@@ -39,7 +41,5 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" oak-diagrams.vsix --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: To the Marketplace
-        run: if [ -n "$VSCE_PAT" ]; then yarn vsce publish --packagePath oak-diagrams.vsix; else echo '::notice::There is no VSCE_PAT, so it was not sent to the Marketplace.'; fi
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      # The Marketplace trusts this file of this repository, so there is no key to keep.
+      - run: yarn vsce publish --oidc --packagePath oak-diagrams.vsix
