@@ -1,0 +1,7 @@
+pages "Shop"
+page now "Now"
+  flow right
+  a "Today"
+page plan "Plan"
+  flow right
+  b "Tomorrow"

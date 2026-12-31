@@ -44,8 +44,8 @@ class OakDiagnostic extends Diagnostic {
     { line, col, endCol, message, isNotice, fixes }: Problem,
     private readonly block: OakBlock,
   ) {
-    const at = block.firstLine + line - 1;
-    super(new Range(at, col - 1, at, Math.max(col, endCol) - 1), message, isNotice ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error);
+    const start = block.placeAt(line - 1, col - 1);
+    super(new Range(start.line, start.character, start.line, start.character + Math.max(0, endCol - col)), message, isNotice ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error);
     this.fixes = fixes.slice(0, MOST_FIXES);
   }
 
@@ -55,7 +55,7 @@ class OakDiagnostic extends Diagnostic {
     return this.fixes.map((fix, order) => {
       const action = new CodeAction(labelOf(fix), CodeActionKind.QuickFix);
       action.edit = new WorkspaceEdit();
-      for (const { from, to, insert } of fix.edits) action.edit.replace(document.uri, rangeIn(this.block, from, to), insert);
+      for (const { from, to, insert } of fix.edits) action.edit.replace(document.uri, rangeIn(this.block, from, to), this.block.written(insert, from));
       action.diagnostics = [this];
       action.isPreferred = order === 0;
       return action;
@@ -70,7 +70,7 @@ const isWritten = ({ uri, languageId }: TextDocument): boolean => (languageId ==
 export class Problems implements Disposable, CodeActionProvider {
   private readonly shown = languages.createDiagnosticCollection('oak');
   private readonly read = new Map<string, { version: number; problems: OakDiagnostic[] }>();
-  private readonly waiting = new Map<string, NodeJS.Timeout>();
+  private readonly waiting = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly events: Disposable[];
 
   constructor() {
@@ -90,7 +90,7 @@ export class Problems implements Disposable, CodeActionProvider {
   }
 
   dispose(): void {
-    this.waiting.forEach(clearTimeout);
+    this.waiting.forEach((timer) => clearTimeout(timer));
     this.events.forEach((event) => event.dispose());
     this.shown.dispose();
   }

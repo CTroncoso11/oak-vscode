@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.vsix
 .yarn/
+.vscode-test/
+.vscode-test-web/
+dist-test/

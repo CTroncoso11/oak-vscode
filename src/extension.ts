@@ -3,7 +3,9 @@ import { langFrom } from 'oak-format/engine/i18n/lang.js';
 import { CodeActionKind, Uri, commands, languages, window, workspace, type ExtensionContext } from 'vscode';
 import { colorPicker, legend, semanticTokens } from './colors.ts';
 import { FILES, FILES_AND_BLOCKS } from './documents.ts';
+import type { StartDrawer } from './drawer.ts';
 import { MarkdownDrawings } from './markdown.ts';
+import { definitions, outline, references, renames } from './navigation.ts';
 import { Previews } from './preview.ts';
 import { Problems } from './problems.ts';
 import type { ExportKind } from './protocol.ts';
@@ -17,11 +19,12 @@ export interface OakExtension {
   draw(uri: Uri, kind: ExportKind): Promise<Uint8Array>;
 }
 
-export function activate(context: ExtensionContext): OakExtension {
+/** What is the same in the computer and in a browser. */
+export function start(context: ExtensionContext, startDrawer: StartDrawer): OakExtension {
   langFrom(lang);
   const problems = new Problems();
   const previews = new Previews(context);
-  const markdown = new MarkdownDrawings(Uri.joinPath(context.extensionUri, 'dist').fsPath);
+  const markdown = new MarkdownDrawings(startDrawer);
 
   /** A menu gives the file; the palette and a key do not. */
   const forDiagram =
@@ -39,6 +42,10 @@ export function activate(context: ExtensionContext): OakExtension {
     languages.registerColorProvider(FILES_AND_BLOCKS, colorPicker),
     languages.registerCompletionItemProvider(FILES_AND_BLOCKS, suggestions, ...TRIGGERS),
     languages.registerCodeActionsProvider(FILES_AND_BLOCKS, problems, { providedCodeActionKinds: [CodeActionKind.QuickFix] }),
+    languages.registerDocumentSymbolProvider(FILES, outline, { label: 'Oak' }),
+    languages.registerDefinitionProvider(FILES_AND_BLOCKS, definitions),
+    languages.registerReferenceProvider(FILES_AND_BLOCKS, references),
+    languages.registerRenameProvider(FILES_AND_BLOCKS, renames),
     commands.registerCommand('oak.openPreview', forDiagram((uri) => void previews.show(uri))),
     commands.registerCommand('oak.export', forDiagram((uri) => previews.export(uri))),
     commands.registerCommand('oak.newDiagram', async () => {

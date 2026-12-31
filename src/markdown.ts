@@ -1,9 +1,9 @@
-import { join } from 'node:path';
-import { Worker } from 'node:worker_threads';
 import type { MarkdownIt } from 'markdown-it';
-import { ColorThemeKind, commands, window, type Disposable } from 'vscode';
-import { isOakFence } from './blocks.ts';
-import type { MarkdownAnswer, MarkdownJob } from './markdown-worker.ts';
+import { ColorThemeKind, Uri, commands, window, type Disposable } from 'vscode';
+import { base64Of } from './base64.ts';
+import { fileBlockOf, isOakFence } from './blocks.ts';
+import type { DrawAnswer, DrawJob, Drawer, StartDrawer } from './drawer.ts';
+import { MarkdownFiles } from './markdown-files.ts';
 import { lang, texts } from './texts.ts';
 
 const MOST_KEPT = 200;
@@ -19,14 +19,15 @@ const isDark = (): boolean => [ColorThemeKind.Dark, ColorThemeKind.HighContrast]
  */
 export class MarkdownDrawings implements Disposable {
   /** Undefined while it is being drawn. */
-  private readonly drawings = new Map<string, MarkdownAnswer | undefined>();
+  private readonly drawings = new Map<string, DrawAnswer | undefined>();
   /** What each place of a document showed last, to keep it while a new one is drawn. */
   private readonly last = new Map<string, string>();
-  private readonly themeChange = window.onDidChangeActiveColorTheme(() => this.refreshSoon());
-  private worker: Worker | undefined;
-  private timer: NodeJS.Timeout | undefined;
+  private readonly files = new MarkdownFiles(() => this.refreshSoon());
+  private readonly themeChange = window.onDidChangeActiveColorTheme(() => this.last.size > 0 && this.refreshSoon());
+  private drawer: Drawer | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private readonly dist: string) {}
+  constructor(private readonly startDrawer: StartDrawer) {}
 
   readonly extend = (md: MarkdownIt): MarkdownIt => {
     const { fence } = md.renderer.rules;
@@ -34,8 +35,9 @@ export class MarkdownDrawings implements Disposable {
       const token = tokens[index];
       if (!token || !isOakFence(token.info)) return fence ? fence(tokens, index, options, env, self) : self.renderToken(tokens, index, options);
       const order = tokens.slice(0, index).filter(({ type, info }) => type === 'fence' && isOakFence(info)).length;
+      const note = noteOf(env);
       token.attrJoin('class', 'oak-diagram');
-      return `<div${self.renderAttrs(token)}>${this.htmlOf(token.content, /\sanimated\b/.test(token.info), `${documentOf(env)}#${order}`)}</div>\n`;
+      return `<div${self.renderAttrs(token)}>${this.htmlOf(token.content, /\sanimated\b/.test(token.info), note, note && `${note}#${order}`)}</div>\n`;
     };
     return md;
   };
@@ -43,41 +45,42 @@ export class MarkdownDrawings implements Disposable {
   dispose(): void {
     clearTimeout(this.timer);
     this.themeChange.dispose();
-    void this.worker?.terminate();
+    this.files.dispose();
+    this.drawer?.dispose();
   }
 
-  private htmlOf(text: string, animated: boolean, place: string): string {
-    const job: MarkdownJob = { text, animated, theme: isDark() ? 'dark' : 'light', lang: lang() };
+  private htmlOf(content: string, animated: boolean, note: Uri | undefined, place: string | undefined): string {
+    const waiting = (): string => (place === undefined ? undefined : this.last.get(place)) ?? `<p class="oak-diagram-waiting">${escaped(texts().drawing)}</p>`;
+    const shown = fileBlockOf(content);
+    const text = shown ? this.files.read(shown.file, note) : content;
+    if (text === undefined) return waiting();
+    if (text === null) return problemsOf({ problems: [], message: texts().noFile(shown?.file ?? '') });
+    const job: DrawJob = { text, animated, theme: isDark() ? 'dark' : 'light', lang: lang(), ...(shown?.page === undefined ? {} : { page: shown.page }) };
     const key = JSON.stringify(job);
     if (!this.drawings.has(key)) this.draw(key, job);
     const drawing = this.drawings.get(key);
-    if (!drawing) return this.last.get(place) ?? `<p class="oak-diagram-waiting">${escaped(texts().drawing)}</p>`;
+    if (!drawing) return waiting();
     const html = 'svg' in drawing ? pictureOf(drawing) : problemsOf(drawing);
-    this.last.set(place, html);
+    if (place !== undefined) this.last.set(place, html);
     return html;
   }
 
-  private draw(key: string, job: MarkdownJob): void {
+  private draw(key: string, job: DrawJob): void {
     this.drawings.set(key, undefined);
     const oldest = this.drawings.size > MOST_KEPT ? this.drawings.keys().next().value : undefined;
     if (oldest !== undefined) this.drawings.delete(oldest);
-    this.worker ??= this.start();
-    this.worker.postMessage({ key, job });
-  }
-
-  private start(): Worker {
-    const worker = new Worker(join(this.dist, 'markdown-worker.js'));
-    worker.unref();
-    worker.on('message', ({ key, answer }: { key: string; answer: MarkdownAnswer }) => this.keep(key, answer));
-    worker.on('error', ({ message }) => {
-      this.worker = undefined;
-      // The same texts are not tried again, so a text that breaks the engine cannot do it without end.
-      for (const [key, drawing] of this.drawings) if (!drawing) this.keep(key, { problems: [], message });
+    this.drawer ??= this.startDrawer({
+      answer: (done, answer) => this.keep(done, answer),
+      broken: (message) => {
+        this.drawer = undefined;
+        // The same texts are not tried again, so a text that breaks the engine cannot do it without end.
+        for (const [lost, drawing] of this.drawings) if (!drawing) this.keep(lost, { problems: [], message });
+      },
     });
-    return worker;
+    this.drawer.draw(key, job);
   }
 
-  private keep(key: string, answer: MarkdownAnswer): void {
+  private keep(key: string, answer: DrawAnswer): void {
     if (this.drawings.has(key)) this.drawings.set(key, answer);
     this.refreshSoon();
   }
@@ -90,17 +93,16 @@ export class MarkdownDrawings implements Disposable {
 }
 
 /** VS Code says which document it shows. */
-function documentOf(env: unknown): string {
-  const document = typeof env === 'object' && env !== null && 'currentDocument' in env ? env.currentDocument : undefined;
-  return document === undefined ? '' : String(document);
+function noteOf(env: unknown): Uri | undefined {
+  const note = typeof env === 'object' && env !== null && 'currentDocument' in env ? env.currentDocument : undefined;
+  return note instanceof Uri ? note : undefined;
 }
 
-function pictureOf({ svg, width, title }: Extract<MarkdownAnswer, { svg: string }>): string {
-  const address = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-  return `<img src="${address}" width="${Math.round(width)}" alt="${escaped(title || texts().diagram)}">`;
+function pictureOf({ svg, width, title }: Extract<DrawAnswer, { svg: string }>): string {
+  return `<img src="data:image/svg+xml;base64,${base64Of(svg)}" width="${Math.round(width)}" alt="${escaped(title || texts().diagram)}">`;
 }
 
-function problemsOf({ problems, message }: Extract<MarkdownAnswer, { message: string }>): string {
+function problemsOf({ problems, message }: Extract<DrawAnswer, { message: string }>): string {
   const { notDrawn, line } = texts();
   const lines = problems.map((problem) => `<li>${line} ${problem.line}: ${escaped(problem.message)}</li>`);
   return `<div class="oak-diagram-problems"><strong>${escaped(notDrawn)}</strong>${lines.length > 0 ? `<ul>${lines.join('')}</ul>` : `<p>${escaped(message)}</p>`}</div>`;

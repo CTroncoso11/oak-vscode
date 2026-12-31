@@ -38,6 +38,8 @@ export type ToPreview = Show | Export;
 export type FromPreview =
   | { type: 'ready' }
   | { type: 'problems' }
+  /** A person wants to see the text of a piece: its id, and its path when its id is not a name of the text. */
+  | { type: 'reveal'; id?: string; path?: string; page?: string }
   /** The file in base 64. */
   | { type: 'exported'; id: number; data: string }
   | { type: 'failed'; id: number; message: string };

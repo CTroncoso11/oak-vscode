@@ -129,6 +129,20 @@ pages.addEventListener('change', () => {
   vscode.setState(state);
   draw();
 });
+/** The piece under the pointer. The viewer holds the pointer while it is down, so later events do not say where they were. */
+let pressed: DOMStringMap | undefined;
+place.addEventListener('pointerdown', (event) => {
+  const piece = event.composedPath().find((element): element is SVGElement => element instanceof SVGElement && element.matches('[data-id], [data-path]'));
+  pressed = piece?.dataset;
+});
+// One click is for the pieces that answer to a touch, and a drag moves the drawing.
+place.addEventListener('dblclick', () => {
+  if (!pressed) return;
+  const { id, path } = pressed;
+  const page = pageNow();
+  // The path is the one of the text that is drawn: with errors, some lines of the file are not in it.
+  vscode.postMessage({ type: 'reveal', ...(id === undefined ? {} : { id }), ...(path === undefined || shown?.notice !== undefined ? {} : { path }), ...(page === undefined ? {} : { page }) });
+});
 problems.addEventListener('click', () => vscode.postMessage({ type: 'problems' }));
 new MutationObserver(draw).observe(document.body, { attributeFilter: ['class'] });
 

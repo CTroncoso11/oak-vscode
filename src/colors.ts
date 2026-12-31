@@ -12,6 +12,7 @@ import {
   type SemanticTokens,
   type TextDocument,
 } from 'vscode';
+import type { OakBlock } from './blocks.ts';
 import { blocksOf } from './documents.ts';
 
 /** The nearest names of VS Code, which every theme colours. */
@@ -28,16 +29,21 @@ const TYPES: Partial<Record<Tone, string>> = {
   raw: 'string',
 };
 
+function rangeAt(block: OakBlock, line: number, from: number, to: number): Range {
+  const start = block.placeAt(line, from);
+  return new Range(start.line, start.character, start.line, start.character + to - from);
+}
+
 export const legend = new SemanticTokensLegend([...new Set(Object.values(TYPES))]);
 
 export const semanticTokens: DocumentSemanticTokensProvider = {
   provideDocumentSemanticTokens(document: TextDocument): SemanticTokens {
     const builder = new SemanticTokensBuilder(legend);
-    for (const { text, firstLine } of blocksOf(document)) {
-      for (const [n, tokens] of tonesOf(text).entries()) {
+    for (const block of blocksOf(document)) {
+      for (const [n, tokens] of tonesOf(block.text).entries()) {
         for (const { from, to, tone } of tokens) {
           const type = TYPES[tone];
-          if (type && from < to) builder.push(new Range(firstLine + n, from, firstLine + n, to), type);
+          if (type && from < to) builder.push(rangeAt(block, n, from, to), type);
         }
       }
     }
@@ -57,9 +63,9 @@ const twoDigits = (part: number): string =>
 
 export const colorPicker: DocumentColorProvider = {
   provideDocumentColors(document: TextDocument): ColorInformation[] {
-    return blocksOf(document).flatMap(({ text, firstLine }) =>
-      tonesOf(text).flatMap((tokens, n) =>
-        tokens.flatMap(({ from, to, color }) => (color ? [new ColorInformation(new Range(firstLine + n, from, firstLine + n, to), colorOf(color))] : [])),
+    return blocksOf(document).flatMap((block) =>
+      tonesOf(block.text).flatMap((tokens, n) =>
+        tokens.flatMap(({ from, to, color }) => (color ? [new ColorInformation(rangeAt(block, n, from, to), colorOf(color))] : [])),
       ),
     );
   },

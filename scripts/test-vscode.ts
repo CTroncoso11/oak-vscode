@@ -1,26 +1,34 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rolldown } from 'rolldown';
+import { downloadAndUnzipVSCode } from '@vscode/test-electron';
+import { buildSuite } from './suite.ts';
 
 /** Runs test/vscode in the VS Code of this computer: each group in a window and a profile of its own, at the same time. */
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const VSCODE = process.env.VSCODE_PATH ?? '/Applications/Visual Studio Code.app/Contents/MacOS/Code';
+const IN_MAC = '/Applications/Visual Studio Code.app/Contents/MacOS/Code';
+/** VSCODE_VERSION asks for another version, like the oldest one that the extension takes. */
+const VERSION = process.env.VSCODE_VERSION;
+const VSCODE = process.env.VSCODE_PATH ?? (!VERSION && existsSync(IN_MAC) ? IN_MAC : await downloadAndUnzipVSCode(VERSION));
 const GROUPS = ['text', 'drawing'];
 const TIME_LIMIT_MS = 90_000;
 
 // The folder has a short name: VS Code puts a socket in it, and their paths have a limit.
 const folder = await mkdtemp(join(process.platform === 'win32' ? tmpdir() : '/tmp', 'oak-'));
-const suite = join(folder, 'suite.cjs');
 
 /** The exit code, and what the tests say, without the notes that VS Code writes about itself. */
-function runGroup(group: string): Promise<number> {
+async function runGroup(group: string): Promise<number> {
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
   const profile = join(folder, group);
-  const args = [`--extensionDevelopmentPath=${ROOT}`, `--extensionTestsPath=${suite}`, `--user-data-dir=${join(profile, 'u')}`, `--extensions-dir=${join(profile, 'e')}`];
-  const child = spawn(VSCODE, [...args, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--disable-telemetry'], { env: { ...env, OAK_GROUP: group } });
+  const suite = join(folder, `${group}.cjs`);
+  const project = join(profile, 'project');
+  await buildSuite(suite, group);
+  await cp(join(ROOT, 'test/vscode/project'), project, { recursive: true });
+  const args = [project, `--extensionDevelopmentPath=${ROOT}`, `--extensionTestsPath=${suite}`, `--user-data-dir=${join(profile, 'u')}`, `--extensions-dir=${join(profile, 'e')}`];
+  const child = spawn(VSCODE, [...args, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--disable-telemetry', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])], { env });
   let said = '';
   child.stdout.on('data', (data: Buffer) => (said += data.toString()));
   child.stderr.on('data', (data: Buffer) => (said += data.toString()));
@@ -37,9 +45,6 @@ function runGroup(group: string): Promise<number> {
 }
 
 try {
-  const build = await rolldown({ input: join(ROOT, 'test/vscode/suite.ts'), platform: 'node', external: ['vscode'] });
-  await build.write({ file: suite, format: 'cjs' });
-  await build.close();
   process.exitCode = Math.max(...(await Promise.all(GROUPS.map(runGroup))));
 } finally {
   await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

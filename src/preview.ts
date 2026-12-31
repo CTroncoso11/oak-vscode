@@ -1,5 +1,7 @@
-import { randomBytes } from 'node:crypto';
-import { TabInputText, Uri, ViewColumn, commands, window, workspace, type Disposable, type ExtensionContext, type TextDocument, type Webview, type WebviewPanel, type WebviewPanelSerializer } from 'vscode';
+import { Range, TabInputText, Uri, ViewColumn, commands, window, workspace, type Disposable, type ExtensionContext, type TextDocument, type Webview, type WebviewPanel, type WebviewPanelSerializer } from 'vscode';
+import { bytesOf } from './base64.ts';
+import { blocksOf } from './documents.ts';
+import { piecesOf } from './pieces.ts';
 import type { ExportKind, FromPreview, PreviewState, ToPreview } from './protocol.ts';
 import { shownOf } from './shown.ts';
 import { lang, texts } from './texts.ts';
@@ -22,7 +24,7 @@ class Preview implements Disposable {
   private readonly asked = new Map<number, Asked>();
   private readonly ready: Promise<void>;
   private readonly events: Disposable[];
-  private timer: NodeJS.Timeout | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private count = 0;
 
   constructor(
@@ -107,6 +109,18 @@ class Preview implements Disposable {
     }
   }
 
+  /** Goes to the text of a piece, in the editor that already shows it if there is one. */
+  private async reveal(piece: Extract<FromPreview, { type: 'reveal' }>): Promise<void> {
+    const document = await this.document();
+    const [block] = document ? blocksOf(document) : [];
+    const span = block && piecesOf(block).drawn(piece);
+    if (!document || !block || !span) return;
+    const { line, character } = block.placeAt(span.line, span.from);
+    const selection = new Range(line, character, line, character + span.to - span.from);
+    const shown = window.tabGroups.all.find(({ tabs }) => tabs.some(({ input }) => input instanceof TabInputText && input.uri.toString() === this.uri.toString()));
+    await window.showTextDocument(document, { selection, viewColumn: shown?.viewColumn ?? ViewColumn.Beside });
+  }
+
   private settle(id: number): Asked | undefined {
     const asked = this.asked.get(id);
     this.asked.delete(id);
@@ -114,14 +128,15 @@ class Preview implements Disposable {
   }
 
   private hear(message: Exclude<FromPreview, { type: 'ready' }>): void {
-    if (message.type === 'exported') this.settle(message.id)?.resolve(Buffer.from(message.data, 'base64'));
+    if (message.type === 'exported') this.settle(message.id)?.resolve(bytesOf(message.data));
     if (message.type === 'failed') this.settle(message.id)?.reject(new Error(message.message));
+    if (message.type === 'reveal') void this.reveal(message);
     if (message.type === 'problems') void commands.executeCommand('workbench.actions.view.problems');
   }
 }
 
 function pageOf(webview: Webview, root: Uri, state: PreviewState): string {
-  const nonce = randomBytes(16).toString('base64');
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
   const fileOf = (path: string): string => webview.asWebviewUri(Uri.joinPath(root, 'dist', path)).toString();
   const data = JSON.stringify({ state, icons: fileOf('engine/icons') }).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
   const policy = [

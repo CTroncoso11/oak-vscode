@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OakBlock, blocksIn, isOakFence, markdownBlocks } from '../src/blocks.ts';
+import { OakBlock, blocksIn, fileBlockOf, isOakFence, markdownBlocks } from '../src/blocks.ts';
 
 const FENCE = '```';
 
@@ -15,10 +15,38 @@ describe('markdownBlocks', () => {
     expect(markdownBlocks(`${FENCE}oak\n{"type":"flow"}\n${FENCE}`)).toEqual([]);
   });
 
+  it.each([
+    ['a quote', '> ', '> '],
+    ['a list', '- ', '  '],
+    ['a list in a quote', '> 1. ', '>    '],
+  ])('finds the place of a block in %s', (_name, first, rest) => {
+    const lines = [`${first}${FENCE}oak`, `${rest}flow right`, `${rest}a -> b`, `${rest}${FENCE}`];
+    const [block] = markdownBlocks(lines.join('\n'));
+    expect(block?.text).toBe('flow right\na -> b');
+    const offset = 'flow right\na -> '.length;
+    expect(block?.placeOf(offset)).toEqual({ line: 2, character: rest.length + 5 });
+    expect(block?.offsetOf({ line: 2, character: rest.length + 5 })).toBe(offset);
+    expect(block?.offsetOf({ line: 2, character: 0 })).toBeUndefined();
+    expect(block?.written('x\ny', offset)).toBe(`x\n${rest}y`);
+  });
+
+  it('leaves alone a block that shows a file', () => {
+    expect(markdownBlocks(`${FENCE}oak\nfile: maps/shop.oak\n${FENCE}`)).toEqual([]);
+  });
+
   it('reads files with the line ends of Windows', () => {
     const [block] = markdownBlocks(`${FENCE}oak\r\nflow right\r\na -> b\r\n${FENCE}\r\n`);
     expect(block?.text).toBe('flow right\na -> b');
   });
+});
+
+describe('fileBlockOf', () => {
+  it('reads the file and the page', () => {
+    expect(fileBlockOf('file: maps/my shop.oak\n')).toEqual({ file: 'maps/my shop.oak' });
+    expect(fileBlockOf('file: shop.oak\npage: plan')).toEqual({ file: 'shop.oak', page: 'plan' });
+  });
+
+  it.each(['flow right\na -> b', 'file:', 'file: a.oak\nb "B"', 'file: a.oak\npage: x\ny'])('leaves alone %j', (text) => expect(fileBlockOf(text)).toBeUndefined());
 });
 
 describe('isOakFence', () => {

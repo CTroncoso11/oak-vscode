@@ -1,7 +1,7 @@
 {
   "name": "oak-diagrams",
   "displayName": "Oak Diagrams",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "openarchkit",
   "description": "%description%",
   "author": "Cristian Troncoso (https://openarchkit.dev)",
@@ -28,10 +28,8 @@
   "engines": {
     "vscode": "^1.100.0"
   },
-  "extensionKind": [
-    "workspace"
-  ],
   "main": "./dist/extension.cjs",
+  "browser": "./dist/extension.web.cjs",
   "activationEvents": [
     "onLanguage:markdown",
     "onWebviewPanel:oak.preview"
@@ -78,7 +76,12 @@
         "editor.wordBasedSuggestions": "off",
         "editor.insertSpaces": true,
         "editor.tabSize": 2,
-        "editor.detectIndentation": false
+        "editor.detectIndentation": false,
+        "editor.quickSuggestions": {
+          "other": "on",
+          "strings": "on",
+          "comments": "off"
+        }
       }
     },
     "configuration": {
@@ -179,11 +182,14 @@
     "test": "vitest run",
     "test:vscode": "tsx scripts/test-vscode.ts",
     "package": "yarn build && vsce package --no-dependencies --out oak-diagrams.vsix",
-    "check": "yarn typecheck && yarn build && yarn test && yarn test:vscode"
+    "check": "yarn typecheck && yarn build && yarn test && yarn test:vscode && yarn test:web",
+    "test:web": "tsx scripts/test-web.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/test-web": "^0.0.81",
     "@vscode/vsce": "^4.1.1",
     "jsonc-parser": "3.3.1",
     "markdown-it": "^15.3.0",
@@ -195,5 +201,6 @@
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "zod": "4.6.7"
-  }
+  },
+  "packageManager": "yarn@4.18.0"
 }

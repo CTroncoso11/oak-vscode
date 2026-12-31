@@ -1,0 +1,35 @@
+name: Release
+
+# A tag with the version, like 0.2.0, publishes it. It needs the secret VSCE_PAT: the token of the publisher in the Marketplace.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The tag is the version of package.json
+        run: test "$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: yarn install --immutable
+      - run: yarn package
+      - run: yarn vsce publish --packagePath oak-diagrams.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - run: gh release create "$GITHUB_REF_NAME" oak-diagrams.vsix --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,43 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, vscode: stable }
+          - { os: windows-latest, vscode: stable }
+          - { os: macos-latest, vscode: stable }
+          # The oldest one that package.json takes.
+          - { os: ubuntu-latest, vscode: 1.100.0 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: yarn install --immutable
+      - run: yarn typecheck
+      - run: yarn build
+      - run: yarn test
+      - name: In VS Code
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} yarn test:vscode
+        env:
+          VSCODE_VERSION: ${{ matrix.vscode }}
+      - name: In VS Code for the browser
+        if: matrix.os == 'ubuntu-latest' && matrix.vscode == 'stable'
+        run: |
+          yarn playwright install --with-deps --only-shell chromium
+          yarn test:web
