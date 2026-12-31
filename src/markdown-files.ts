@@ -93,13 +93,17 @@ export class MarkdownFiles implements Disposable {
   }
 }
 
+/** In Windows the same disk may come as `C:` or as `c:`, and only the whole address writes it always in the same way. */
+const isIn = (folder: Uri, file: Uri): boolean => file.toString().startsWith(`${folder.toString().replace(/\/$/, '')}/`);
+
 /** Beside the note, then from the folder of the project, then anywhere in it by the end of its path, like the links of Obsidian. */
 async function fileOf(path: string, note: Uri | undefined): Promise<Found | undefined> {
   const folders = workspace.workspaceFolders ?? [];
   const own = note && (workspace.getWorkspaceFolder(note)?.uri ?? Uri.joinPath(note, '..'));
   const near = [...(note ? [Uri.joinPath(note, '..', path)] : []), ...folders.map(({ uri }) => Uri.joinPath(uri, path))];
   // A note of somebody else must not reach the files outside of the project.
-  const inside = near.filter((uri) => [...folders.map((folder) => folder.uri), ...(own ? [own] : [])].some((folder) => uri.path.startsWith(`${folder.path.replace(/\/$/, '')}/`)));
+  const roots = [...folders.map(({ uri }) => uri), ...(own ? [own] : [])];
+  const inside = near.filter((uri) => roots.some((root) => isIn(root, uri)));
   for (const uri of inside) {
     const found = await textOf(uri);
     if (found) return found;
