@@ -1,0 +1,12 @@
+{
+  "description": "Escribe diagramas como texto y míralos dibujados y en movimiento: vista previa en vivo, sugerencias, errores con arreglo y bloques oak en Markdown.",
+  "openPreview": "Abrir el dibujo al lado",
+  "export": "Exportar el dibujo…",
+  "newDiagram": "Diagrama nuevo",
+  "newDiagram.short": "Diagrama de Oak",
+  "theme": "Colores de la vista previa y de lo que exporta.",
+  "theme.auto": "Claro u oscuro, como VS Code.",
+  "theme.light": "Siempre claro.",
+  "theme.dark": "Siempre oscuro.",
+  "theme.print": "Para papel."
+}

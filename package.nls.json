@@ -1,0 +1,12 @@
+{
+  "description": "Write diagrams as text and see them drawn and moving: live preview, suggestions, errors with fixes, and oak blocks in Markdown.",
+  "openPreview": "Open the Drawing to the Side",
+  "export": "Export the Drawing…",
+  "newDiagram": "New Diagram",
+  "newDiagram.short": "Oak Diagram",
+  "theme": "Colors of the preview, and of what it exports.",
+  "theme.auto": "Light or dark, like VS Code.",
+  "theme.light": "Always light.",
+  "theme.dark": "Always dark.",
+  "theme.print": "For paper."
+}

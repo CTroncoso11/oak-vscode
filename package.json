@@ -1,0 +1,199 @@
+{
+  "name": "oak-diagrams",
+  "displayName": "Oak Diagrams",
+  "version": "0.1.0",
+  "publisher": "openarchkit",
+  "description": "%description%",
+  "author": "Cristian Troncoso (https://openarchkit.dev)",
+  "license": "Apache-2.0",
+  "homepage": "https://openarchkit.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CTroncoso11/oak-vscode.git"
+  },
+  "bugs": "https://github.com/CTroncoso11/oak-vscode/issues",
+  "icon": "media/icon.png",
+  "categories": [
+    "Programming Languages",
+    "Visualization"
+  ],
+  "keywords": [
+    "oak",
+    "diagram",
+    "architecture",
+    "diagram-as-code",
+    "markdown"
+  ],
+  "type": "module",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onWebviewPanel:oak.preview"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "oak",
+        "aliases": [
+          "Oak",
+          "oak"
+        ],
+        "extensions": [
+          ".oak"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/file.svg",
+          "dark": "./media/file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "oak",
+        "scopeName": "source.oak",
+        "path": "./syntaxes/oak.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.oak.codeblock",
+        "path": "./syntaxes/markdown-oak.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.oak": "oak"
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[oak]": {
+        "editor.semanticHighlighting.enabled": true,
+        "editor.acceptSuggestionOnEnter": "smart",
+        "editor.wordBasedSuggestions": "off",
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.detectIndentation": false
+      }
+    },
+    "configuration": {
+      "title": "Oak",
+      "properties": {
+        "oak.preview.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark",
+            "print"
+          ],
+          "enumDescriptions": [
+            "%theme.auto%",
+            "%theme.light%",
+            "%theme.dark%",
+            "%theme.print%"
+          ],
+          "default": "auto",
+          "markdownDescription": "%theme%"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "oak.openPreview",
+        "category": "Oak",
+        "title": "%openPreview%",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "oak.export",
+        "category": "Oak",
+        "title": "%export%",
+        "icon": "$(export)"
+      },
+      {
+        "command": "oak.newDiagram",
+        "category": "Oak",
+        "title": "%newDiagram%",
+        "shortTitle": "%newDiagram.short%"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "oak.openPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == oak"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "oak.openPreview",
+          "when": "resourceLangId == oak && activeEditor == workbench.editors.files.textFileEditor || editorLangId == oak",
+          "group": "navigation"
+        },
+        {
+          "command": "oak.export",
+          "when": "activeWebviewPanelId == 'oak.preview'",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "oak.openPreview",
+          "when": "resourceExtname == .oak",
+          "group": "navigation"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "oak.newDiagram",
+          "group": "file"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "oak.openPreview",
+          "when": "editorLangId == oak"
+        },
+        {
+          "command": "oak.export",
+          "when": "editorLangId == oak || activeWebviewPanelId == 'oak.preview'"
+        }
+      ]
+    },
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./media/markdown.css"
+    ]
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:vscode": "tsx scripts/test-vscode.ts",
+    "package": "yarn build && vsce package --no-dependencies --out oak-diagrams.vsix",
+    "check": "yarn typecheck && yarn build && yarn test && yarn test:vscode"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "jsonc-parser": "3.3.1",
+    "markdown-it": "^15.3.0",
+    "oak-format": "0.9.0",
+    "playwright": "^1.66.1",
+    "rolldown": "^1.6.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zod": "4.6.7"
+  }
+}

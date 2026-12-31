@@ -1,0 +1,14 @@
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; background: var(--vscode-editor-background); color: var(--vscode-foreground); }
+/* A theme of its own needs its own paper. */
+body.vscode-dark[data-theme="light"], body.vscode-high-contrast[data-theme="light"], body[data-theme="print"] { background: #fff; }
+body.vscode-light[data-theme="dark"], body.vscode-high-contrast-light[data-theme="dark"] { background: #1e1a16; }
+[hidden] { display: none !important; }
+#bar { display: flex; flex: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--vscode-panel-border, transparent); background: var(--vscode-editor-background); font: var(--vscode-font-size, 13px) var(--vscode-font-family, sans-serif); }
+#pages { max-width: 100%; padding: 3px 6px; border: 1px solid var(--vscode-dropdown-border, transparent); border-radius: 2px; background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground); font: inherit; }
+#notice { display: flex; gap: 8px; align-items: center; }
+#notice span::before { content: "●"; margin-right: 6px; color: var(--vscode-editorError-foreground); }
+#notice button { padding: 0; border: 0; background: none; color: var(--vscode-textLink-foreground); font: inherit; cursor: pointer; }
+#notice button:hover { text-decoration: underline; }
+:is(#pages, #notice button):focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+#drawing { flex: 1 1 auto; min-height: 0; padding: 12px; }

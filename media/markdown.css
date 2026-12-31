@@ -1,0 +1,5 @@
+.oak-diagram { margin: 1em 0; }
+.oak-diagram img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.oak-diagram-problems { padding: 8px 12px; border-left: 3px solid var(--vscode-editorError-foreground, #b5123e); background: var(--vscode-textCodeBlock-background); }
+.oak-diagram-problems ul { margin: 4px 0 0; padding-left: 1.2em; }
+.oak-diagram-waiting { opacity: 0.6; }

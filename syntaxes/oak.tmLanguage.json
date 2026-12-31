@@ -1,0 +1,50 @@
+{
+  "$comment": "An approximation for Markdown and for the first moment of a file. The exact colors come from the engine, as semantic tokens.",
+  "name": "Oak",
+  "scopeName": "source.oak",
+  "patterns": [
+    { "include": "#raw" },
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#attributes" },
+    { "include": "#arrow" },
+    { "include": "#type" },
+    { "include": "#word" },
+    { "include": "#number" }
+  ],
+  "repository": {
+    "comment": { "name": "comment.line.number-sign.oak", "match": "(?<!\\S)#.*$" },
+    "raw": { "name": "string.quoted.triple.oak", "begin": "\"\"\"", "end": "\"\"\"" },
+    "string": {
+      "name": "string.quoted.double.oak",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.oak", "match": "\\\\." },
+        { "name": "variable.other.oak", "match": "\\{\\{[^{}\"]*\\}\\}" }
+      ]
+    },
+    "attributes": {
+      "begin": "(?<=\\s|^)\\[",
+      "end": "\\]|$",
+      "patterns": [
+        { "include": "#string" },
+        { "name": "constant.other.color.oak", "match": "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b" },
+        { "include": "#comment" },
+        { "match": "([\\p{L}][\\w-]*)\\s*:", "captures": { "1": { "name": "variable.other.property.oak" } } },
+        { "include": "#number" },
+        { "name": "variable.other.enummember.oak", "match": "[\\p{L}][\\w.:-]*" }
+      ]
+    },
+    "arrow": { "name": "keyword.operator.oak", "match": "(?<=\\s)[<|{}*ox]*(?:--|->|\\.\\.)[->|{}*ox]*(?=\\s)" },
+    "type": {
+      "match": "^\\s*(architecture|chart|class|er|flow|gantt|gitgraph|mindmap|pages|sankey|sequence|state|topic|wireframe)\\b(?!\\s+(?:[\"\\[]|<?--?>?))",
+      "captures": { "1": { "name": "keyword.control.oak" } }
+    },
+    "word": {
+      "match": "^\\s*(title|kicker|lead|lang|aspect|iconColor|legend|direction|positions|page|color|style|motion|packet|icon|shape|comment|animate|scenario|dataset|body|trace|heat|on|data|value|template|transition|effect|package|reply|step|send|play|set|show|hide|at|run|count|write|camera|insert|update|delete|select|columns|row|endpoint|palette|zone|lane|start|end|action|decision|fork|note|namespace|entity|section|marker|commit|branch|checkout|merge|root|unit|categories|series|participant|actor|alt|else|opt|loop|par|choice|join|history|partitions|event|group|screen|column|card|button|input|text)(?=\\s|$)(?!\\s+(?:[\"\\[]|[<|{}*ox]*(?:--|->|\\.\\.)))",
+      "captures": { "1": { "name": "keyword.other.oak" } }
+    },
+    "number": { "name": "constant.numeric.oak", "match": "(?<![\\w.-])-?\\d+(?:\\.\\d+)?(?:ms|s|d|w|%)?(?![\\w.-])" }
+  }
+}
