@@ -4,6 +4,10 @@ Write a diagram as text and see it drawn, and moving, while you write.
 
 ![An .oak file in VS Code with its drawing beside it](media/screenshot.png)
 
+## Install
+
+Download `oak-diagrams.vsix` from the [last release](https://github.com/CTroncoso11/oak-vscode/releases/latest) and run `code --install-extension oak-diagrams.vsix`.
+
 ## Start
 
 1. Run **Oak: New Diagram** from the Command Palette, or open an `.oak` file.
@@ -65,7 +69,7 @@ yarn package        # makes the .vsix
 
 ## Publish
 
-A tag with the version of `package.json`, like `0.2.0`, publishes it from GitHub. The repository needs the secret `VSCE_PAT`.
+A tag with the version of `package.json`, like `0.2.0`, makes the release in GitHub, with its notes from `CHANGELOG.md`. With the secret `VSCE_PAT` in the repository, it also goes to the Marketplace.
 
 ## Licence
 

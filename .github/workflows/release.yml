@@ -1,12 +1,14 @@
 name: Release
 
-# A tag with the version, like 0.2.0, publishes it. It needs the secret VSCE_PAT: the token of the publisher in the Marketplace.
+# A tag with the version, like 0.2.0, makes the release. With the secret VSCE_PAT, the token of the publisher, it also goes to the Marketplace.
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   check:
@@ -25,11 +27,19 @@ jobs:
           node-version: 24
       - name: The tag is the version of package.json
         run: test "$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: The notes are the ones of this version in the changelog
+        run: |
+          awk -v start="## [$GITHUB_REF_NAME]" 'index($0, start) == 1 { on = 1; next } /^## |^\[[0-9.]+\]: / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
       - run: yarn install --immutable
       - run: yarn package
-      - run: yarn vsce publish --packagePath oak-diagrams.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-      - run: gh release create "$GITHUB_REF_NAME" oak-diagrams.vsix --title "$GITHUB_REF_NAME" --generate-notes
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: oak-diagrams.vsix
+      - run: gh release create "$GITHUB_REF_NAME" oak-diagrams.vsix --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: To the Marketplace
+        run: if [ -n "$VSCE_PAT" ]; then yarn vsce publish --packagePath oak-diagrams.vsix; else echo '::notice::There is no VSCE_PAT, so it was not sent to the Marketplace.'; fi
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}

@@ -1,17 +1,50 @@
 # Changelog
 
-## 0.2.0
+All notable changes to Oak Diagrams for VS Code.
 
-- Double click a piece of the drawing to go to its line.
-- Rename a piece, go to its definition, find its uses, and see all of them in the Outline.
-- Suggestions of the logos of brands (`si:`).
-- `file:` and `page:` in the `oak` blocks of Markdown, as in Obsidian.
-- Help in the blocks that are inside of a list or a quote.
-- It works in VS Code for the browser.
-- Less work: a drawing that nobody sees waits until it is shown, a save draws nothing again, each text is read once, and the thread that draws for Markdown stops when it is not used.
-- Fixed: a note with more than 200 diagrams was drawn without end.
-- Fixed: the icons of brands, clouds and libraries were told as errors and left out of the drawing.
+## [0.2.0] - 2026-12-31
 
-## 0.1.0
+First public release. Write a diagram as text and see it drawn beside your code, with nothing sent to the network.
 
-First version, not published: live preview, suggestions, errors with fixes, colors, export to SVG and PNG, and `oak` blocks in the Markdown preview. It uses oak-format 0.9.0.
+### Highlights
+
+- **Live preview.** The drawing follows your text and the theme of VS Code. Zoom, drag, switch pages and play animations. While the text has an error, you still see the part that can be drawn.
+- **From the drawing to the text.** Double-click a piece to jump to the line that defines it.
+- **Help while you write.** Suggestions for technologies, properties, colors and more than 3,000 brand logos (`si:`), and errors on the exact word with quick fixes.
+- **Diagrams in Markdown.** `oak` blocks are drawn in the built-in Markdown preview. A block can also show a file of your project with `file:` and `page:`, as in [Oak for Obsidian](https://github.com/CTroncoso11/oak-obsidian).
+- **Works in the browser.** The extension also runs in VS Code for the Web.
+
+### Features
+
+#### Editor
+
+- Rename a piece everywhere it is used (`F2`), go to its definition (`F12`), find its references, and browse all pieces in the Outline.
+- Syntax colors for `.oak` files and for `oak` blocks in Markdown, and a color picker.
+- Suggestions, errors and quick fixes also work in blocks inside lists and quotes.
+
+#### Preview and export
+
+- Export to SVG, animated SVG and PNG with **Oak: Export the Drawing…**
+- `oak.preview.theme` sets the theme of the drawing: `auto`, `light`, `dark` or `print`.
+- Messages in English and Spanish.
+
+### Performance
+
+- A preview that is hidden does no work, and is drawn once when you return to it.
+- Each version of a text is analyzed once, and saving a file does not draw it again.
+- Markdown drawings are made in a separate thread that skips outdated versions, gives up after 30 seconds, and stops after a minute without use.
+
+### Requirements
+
+- VS Code 1.100 or later, on desktop or on the web.
+- Built on [oak-format](https://www.npmjs.com/package/oak-format) 0.9.0.
+
+### Install
+
+Download `oak-diagrams.vsix` from the [release page](https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0) and run:
+
+```sh
+code --install-extension oak-diagrams.vsix
+```
+
+[0.2.0]: https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0
