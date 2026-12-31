@@ -225,10 +225,12 @@ const DRAWING: Tests = {
         const [, data] = /<img src="data:image\/svg\+xml;base64,([^"]+)"/.exec(html) ?? [];
         return data !== undefined && textOf(Uint8Array.from(atob(data), (char) => char.charCodeAt(0)));
       }).catch((error: unknown) => {
-        const seen = html.slice(html.indexOf('oak-diagram')).replace(/\s+/g, ' ').slice(0, 600);
+        const seen = html.slice(html.indexOf('oak-diagram')).replace(/\s+/g, ' ').slice(0, 1500);
         throw new Error(`${String(error)}. The note ${note.uri.toString()}, in ${workspace.workspaceFolders?.map(({ uri }) => uri.toString()).join()}, shows: ${seen}`);
       });
     assert.ok((await drawing()).includes('Tomorrow'), 'it is the page that the note asks for');
+    await drawing();
+    assert.equal(html.match(/oak-diagram/g)?.length, 1);
     const file = await workspace.openTextDocument(inProject('maps/shop.oak'));
     const editor = await window.showTextDocument(file);
     const at = file.getText().indexOf('Tomorrow');
