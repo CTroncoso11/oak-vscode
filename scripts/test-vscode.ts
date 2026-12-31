@@ -19,6 +19,14 @@ const TIME_LIMIT_MS = 90_000;
 // The folder has a short name: VS Code puts a socket in it, and their paths have a limit.
 const folder = await mkdtemp(join(process.platform === 'win32' ? tmpdir() : '/tmp', 'oak-'));
 
+/** GitHub shows it beside the job, also to who cannot read its log. */
+function annotationOf(group: string, code: number | null, said: string): string {
+  const lines = said.split(/\r?\n/);
+  const failed = lines.flatMap((line, n) => (line.startsWith('  ✗') ? lines.slice(n, n + 3) : []));
+  const text = [`exit code ${code}`, ...(failed.length > 0 ? failed : lines.slice(-25))].join('\n').slice(-3500);
+  return `::error title=VS Code, ${group}::${text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`;
+}
+
 /** The exit code, and what the tests say, without the notes that VS Code writes about itself. */
 async function runGroup(group: string): Promise<number> {
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
@@ -39,6 +47,7 @@ async function runGroup(group: string): Promise<number> {
       clearTimeout(timer);
       const isGood = code === 0;
       console.log(`${group}\n${isGood ? said.split('\n').filter((line) => line.startsWith('  ✓')).join('\n') : said}`);
+      if (!isGood && process.env.GITHUB_ACTIONS) console.log(annotationOf(group, code, said));
       resolve(code ?? 1);
     });
   });
