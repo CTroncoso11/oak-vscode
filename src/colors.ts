@@ -1,4 +1,3 @@
-import { tonesOf } from 'oak-format/engine/analysis/tones.js';
 import type { Tone } from 'oak-format/engine/analysis/types.js';
 import {
   Color,
@@ -14,6 +13,7 @@ import {
 } from 'vscode';
 import type { OakBlock } from './blocks.ts';
 import { blocksOf } from './documents.ts';
+import { tonesIn } from './reading.ts';
 
 /** The nearest names of VS Code, which every theme colours. */
 const TYPES: Partial<Record<Tone, string>> = {
@@ -40,7 +40,7 @@ export const semanticTokens: DocumentSemanticTokensProvider = {
   provideDocumentSemanticTokens(document: TextDocument): SemanticTokens {
     const builder = new SemanticTokensBuilder(legend);
     for (const block of blocksOf(document)) {
-      for (const [n, tokens] of tonesOf(block.text).entries()) {
+      for (const [n, tokens] of tonesIn(block).entries()) {
         for (const { from, to, tone } of tokens) {
           const type = TYPES[tone];
           if (type && from < to) builder.push(rangeAt(block, n, from, to), type);
@@ -64,7 +64,7 @@ const twoDigits = (part: number): string =>
 export const colorPicker: DocumentColorProvider = {
   provideDocumentColors(document: TextDocument): ColorInformation[] {
     return blocksOf(document).flatMap((block) =>
-      tonesOf(block.text).flatMap((tokens, n) =>
+      tonesIn(block).flatMap((tokens, n) =>
         tokens.flatMap(({ from, to, color }) => (color ? [new ColorInformation(rangeAt(block, n, from, to), colorOf(color))] : [])),
       ),
     );

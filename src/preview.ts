@@ -26,6 +26,8 @@ class Preview implements Disposable {
   private readonly events: Disposable[];
   private timer: ReturnType<typeof setTimeout> | undefined;
   private count = 0;
+  /** The text changed while nobody saw the drawing. */
+  private isOld = false;
 
   constructor(
     readonly panel: WebviewPanel,
@@ -46,21 +48,25 @@ class Preview implements Disposable {
           void this.show();
         } else this.hear(message);
       }),
+      panel.onDidChangeViewState(() => this.isOld && panel.visible && void this.show()),
     ];
     webview.html = pageOf(webview, root, { uri: uri.toString(), ...(page === undefined ? {} : { page }) });
   }
 
   showSoon(): void {
     clearTimeout(this.timer);
+    this.isOld = !this.panel.visible;
+    if (this.isOld) return;
     this.timer = setTimeout(() => void this.show(), DRAW_WAIT_MS);
   }
 
   async show(): Promise<void> {
     clearTimeout(this.timer);
+    this.isOld = false;
     const document = await this.document();
     if (!document) return;
     const { page, showProblems, hasProblems } = texts();
-    const { text, pages, errors } = shownOf(document.getText().replaceAll('\r\n', '\n'));
+    const { text, pages, errors } = shownOf(blocksOf(document)[0] ?? { text: document.getText().replaceAll('\r\n', '\n') });
     const chosen = workspace.getConfiguration('oak', this.uri).get<string>('preview.theme');
     const theme = THEMES.find((name) => name === chosen);
     this.post({
@@ -176,7 +182,8 @@ export class Previews implements Disposable, WebviewPanelSerializer {
 
   constructor(private readonly context: ExtensionContext) {
     this.events = [
-      workspace.onDidChangeTextDocument(({ document }) => this.open.get(document.uri.toString())?.showSoon()),
+      // A file that is saved also says that it changed.
+      workspace.onDidChangeTextDocument(({ document, contentChanges }) => contentChanges.length > 0 && this.open.get(document.uri.toString())?.showSoon()),
       workspace.onDidChangeConfiguration((change) => {
         if (change.affectsConfiguration('oak.preview')) for (const preview of this.open.values()) void preview.show();
       }),

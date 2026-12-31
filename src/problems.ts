@@ -1,4 +1,3 @@
-import { analyze } from 'oak-format/engine/analysis/analyze.js';
 import type { Fix, Problem } from 'oak-format/engine/analysis/types.js';
 import {
   CodeAction,
@@ -15,6 +14,7 @@ import {
 } from 'vscode';
 import type { OakBlock } from './blocks.ts';
 import { blocksOf, rangeIn } from './documents.ts';
+import { analysisOf } from './reading.ts';
 import { texts } from './texts.ts';
 
 const WAIT_MS = 300;
@@ -76,7 +76,8 @@ export class Problems implements Disposable, CodeActionProvider {
   constructor() {
     this.events = [
       workspace.onDidOpenTextDocument((document) => this.check(document)),
-      workspace.onDidChangeTextDocument(({ document }) => this.checkSoon(document)),
+      // A file that is saved also says that it changed.
+      workspace.onDidChangeTextDocument(({ document, contentChanges }) => contentChanges.length > 0 && this.checkSoon(document)),
       workspace.onDidCloseTextDocument((document) => this.forget(document)),
     ];
     workspace.textDocuments.forEach((document) => this.check(document));
@@ -106,9 +107,10 @@ export class Problems implements Disposable, CodeActionProvider {
     if (!isWritten(document) || document.isClosed) return;
     const key = document.uri.toString();
     this.waiting.delete(key);
-    const problems = blocksOf(document).flatMap((block) => analyze(block.text, 'oak').problems.map((problem) => new OakDiagnostic(problem, block)));
+    const problems = blocksOf(document).flatMap((block) => analysisOf(block).problems.map((problem) => new OakDiagnostic(problem, block)));
     this.read.set(key, { version: document.version, problems });
-    this.shown.set(document.uri, problems);
+    // VS Code tells every part of it, also when nothing is new.
+    if (problems.length > 0 || this.shown.has(document.uri)) this.shown.set(document.uri, problems.length > 0 ? problems : undefined);
   }
 
   private forget({ uri }: TextDocument): void {

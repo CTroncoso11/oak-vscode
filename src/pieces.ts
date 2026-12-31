@@ -3,6 +3,7 @@ import { knownNames } from 'oak-format/engine/analysis/names.js';
 import { tonesOf } from 'oak-format/engine/analysis/tones.js';
 import { parseOak, type OakResult } from 'oak-format/engine/dsl/index.js';
 import type { JsonObject } from 'oak-format/engine/model/model.js';
+import { once } from './reading.ts';
 
 type Path = (string | number)[];
 
@@ -171,11 +172,5 @@ function sameBut(before: unknown, after: unknown, name: string, next: string): b
   });
 }
 
-const known = new WeakMap<object, Pieces>();
-
 /** The pieces of a block, read once. */
-export function piecesOf(block: { text: string }): Pieces {
-  const pieces = known.get(block) ?? new Pieces(block.text);
-  known.set(block, pieces);
-  return pieces;
-}
+export const piecesOf: (block: { text: string }) => Pieces = once((text) => new Pieces(text));

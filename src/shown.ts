@@ -1,6 +1,6 @@
-import { analyze } from 'oak-format/engine/analysis/analyze.js';
-import { parseOak, toOak } from 'oak-format/engine/dsl/index.js';
+import { toOak } from 'oak-format/engine/dsl/index.js';
 import type { PageName } from './protocol.ts';
+import { analysisOf } from './reading.ts';
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -18,12 +18,12 @@ export interface Shown {
 }
 
 /** What the preview draws of a text that somebody is writing: all of it, or the part without errors. */
-export function shownOf(text: string): Shown {
+export function shownOf(block: { text: string }): Shown {
+  const { text } = block;
   // A diagram in JSON goes as it is: the viewer reads it and says what is wrong.
   if (text.trimStart().startsWith('{')) return { text, pages: [], errors: 0 };
-  const { problems, drawable } = analyze(text, 'oak');
+  const { problems, drawable } = analysisOf(block);
   const errors = problems.filter(({ isNotice }) => !isNotice).length;
-  if (errors === 0) return { text, pages: pagesOf(parseOak(text).data), errors };
-  if (drawable === undefined) return { pages: [], errors };
-  return { text: toOak(drawable), pages: pagesOf(drawable), errors };
+  if (errors > 0 && drawable === undefined) return { pages: [], errors };
+  return { text: errors === 0 ? text : toOak(drawable), pages: pagesOf(drawable), errors };
 }

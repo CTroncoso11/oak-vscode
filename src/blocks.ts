@@ -80,7 +80,8 @@ reader.core.ruler.enableOnly(['normalize', 'block']);
 
 /** The `oak` blocks that are closed: while its end is not written, a block would take the rest of the file. */
 export function markdownBlocks(markdown: string): OakBlock[] {
-  if (!markdown.includes('oak')) return [];
+  // Most files have none, and to read them after each key would be for nothing.
+  if (!/(?:`{3}|~{3})[ \t]*oak(?:\s|$)/.test(markdown)) return [];
   const lines = markdown.split(/\r?\n/);
   return reader.parse(markdown, {}).flatMap(({ type, info, map, content }) => {
     if (type !== 'fence' || !map || !isOakFence(info)) return [];

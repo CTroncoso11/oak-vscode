@@ -1,5 +1,5 @@
 import { loadIconsWith, mount, render, type OakTheme, type OakViewer } from 'oak-format/embedded';
-import type { Export, FromPreview, PreviewState, Show, ToPreview } from '../protocol.ts';
+import type { Export, FromPreview, PageName, PreviewState, Show, ToPreview } from '../protocol.ts';
 
 declare function acquireVsCodeApi(): {
   postMessage(message: FromPreview): void;
@@ -37,15 +37,10 @@ loadIconsWith(async ({ url }) => {
   return response.text();
 });
 
-/** What a viewer cannot change once it is made. */
-interface Setting {
-  theme: OakTheme;
-  page: string | undefined;
-}
-
 let shown: Show | undefined;
 let viewer: OakViewer | undefined;
-let setting: Setting | undefined;
+/** A viewer cannot change it once it is made. */
+let theme: OakTheme | undefined;
 
 function themeNow(): OakTheme {
   if (shown?.theme) return shown.theme;
@@ -58,22 +53,26 @@ const pageNow = (): string | undefined => shown?.pages.find(({ id }) => id === s
 function draw(): void {
   if (shown?.text === undefined) return;
   const { text, lang } = shown;
-  const next: Setting = { theme: themeNow(), page: pageNow() };
-  document.body.dataset.theme = next.theme;
-  if (viewer && setting?.theme === next.theme && setting.page === next.page) {
-    // The viewer itself shows what is wrong.
-    viewer.update(text).catch(() => undefined);
+  const page = pageNow();
+  if (viewer && theme === themeNow()) {
+    // The viewer itself shows what is wrong, and draws nothing when all is as it was.
+    for (const done of [viewer.update(text), viewer.showPage(page)]) done.catch(() => undefined);
     return;
   }
   viewer?.destroy();
-  viewer = mount(place, text, { theme: next.theme, page: next.page, background: 'transparent', lang });
-  setting = next;
+  theme = themeNow();
+  document.body.dataset.theme = theme;
+  viewer = mount(place, text, { theme, page, background: 'transparent', lang });
 }
 
+const isSame = (some: readonly PageName[] = [], others: readonly PageName[]): boolean =>
+  some.length === others.length && some.every(({ id, name }, n) => id === others[n]?.id && name === others[n]?.name);
+
 function show(message: Show): void {
-  const last = shown?.text;
-  shown = { ...message, ...(message.text === undefined && last !== undefined ? { text: last, pages: shown?.pages ?? [] } : {}) };
-  pages.replaceChildren(...shown.pages.map(({ id, name }) => new Option(name, id)));
+  const last = shown;
+  shown = { ...message, ...(message.text === undefined && last?.text !== undefined ? { text: last.text, pages: last.pages } : {}) };
+  // A new list would close the one that is open.
+  if (!isSame(last?.pages, shown.pages)) pages.replaceChildren(...shown.pages.map(({ id, name }) => new Option(name, id)));
   pages.setAttribute('aria-label', shown.labels.page);
   pages.value = pageNow() ?? '';
   pages.hidden = shown.pages.length < 2;
@@ -144,6 +143,7 @@ place.addEventListener('dblclick', () => {
   vscode.postMessage({ type: 'reveal', ...(id === undefined ? {} : { id }), ...(path === undefined || shown?.notice !== undefined ? {} : { path }), ...(page === undefined ? {} : { page }) });
 });
 problems.addEventListener('click', () => vscode.postMessage({ type: 'problems' }));
-new MutationObserver(draw).observe(document.body, { attributeFilter: ['class'] });
+// VS Code also writes there things that are not the theme.
+new MutationObserver(() => theme !== themeNow() && draw()).observe(document.body, { attributeFilter: ['class'] });
 
 vscode.postMessage({ type: 'ready' });
