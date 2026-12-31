@@ -77,6 +77,10 @@ const problemsOf = (document: TextDocument): Promise<Diagnostic[]> =>
     return found.length > 0 && found;
   });
 
+/** VS Code also asks for the fixes more than once: a slow computer may not have them the first time. */
+const fixOf = (document: TextDocument, { range }: Diagnostic): Promise<WorkspaceEdit> =>
+  until('the fix', async () => (await commands.executeCommand<CodeAction[]>('vscode.executeCodeActionProvider', document.uri, range))[0]?.edit);
+
 const listAt = (document: TextDocument, at: Position, trigger?: string): Thenable<CompletionList> =>
   commands.executeCommand<CompletionList>('vscode.executeCompletionItemProvider', document.uri, at, trigger);
 
@@ -136,10 +140,7 @@ const TEXT: Tests = {
     assert.ok(problem);
     assert.equal(document.getText(problem.range), 'apy');
     assert.equal(problem.severity, DiagnosticSeverity.Error);
-    const actions = await commands.executeCommand<CodeAction[]>('vscode.executeCodeActionProvider', document.uri, problem.range);
-    const edit = actions[0]?.edit;
-    assert.ok(edit);
-    await workspace.applyEdit(edit);
+    await workspace.applyEdit(await fixOf(document, problem));
     assert.equal(document.getText(), GOOD);
     await until('no problems', () => languages.getDiagnostics(document.uri).length === 0);
   },
@@ -149,9 +150,7 @@ const TEXT: Tests = {
     const [problem] = await problemsOf(document);
     assert.ok(problem);
     assert.equal(document.getText(problem.range), 'apy');
-    const [action] = await commands.executeCommand<CodeAction[]>('vscode.executeCodeActionProvider', document.uri, problem.range);
-    assert.ok(action?.edit);
-    await workspace.applyEdit(action.edit);
+    await workspace.applyEdit(await fixOf(document, problem));
     assert.equal(document.getText().replaceAll('\r\n', '\n'), GOOD);
   },
 
