@@ -1,7 +1,7 @@
 {
   "name": "oak-diagrams",
   "displayName": "Oak Diagrams",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "publisher": "ctroncoso",
   "description": "%description%",
   "author": "Cristian Troncoso (https://openarchkit.dev)",
@@ -193,7 +193,7 @@
     "@vscode/vsce": "^4.1.1",
     "jsonc-parser": "3.3.1",
     "markdown-it": "^15.3.0",
-    "oak-format": "0.13.2",
+    "oak-format": "0.13.3",
     "playwright": "^1.66.1",
     "rolldown": "^1.6.0",
     "tsx": "^4.23.18",

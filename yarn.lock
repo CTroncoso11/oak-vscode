@@ -2698,7 +2698,7 @@ __metadata:
     "@vscode/vsce": "npm:^4.1.1"
     jsonc-parser: "npm:3.3.1"
     markdown-it: "npm:^15.3.0"
-    oak-format: "npm:0.13.2"
+    oak-format: "npm:0.13.3"
     playwright: "npm:^1.66.1"
     rolldown: "npm:^1.6.0"
     tsx: "npm:^4.23.18"
@@ -2709,9 +2709,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"oak-format@npm:0.13.2":
-  version: 0.13.2
-  resolution: "oak-format@npm:0.13.2"
+"oak-format@npm:0.13.3":
+  version: 0.13.3
+  resolution: "oak-format@npm:0.13.3"
   peerDependencies:
     jsonc-parser: ^3.3.1
     react: ">=18"
@@ -2726,7 +2726,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/c846621376881b93165be1c85f321a2608812750c7d9a87f2938e51a68eab428824d35b7e79e529652c8e680665d91055e42e7747efa9b52d674b6e0b63f3f24
+  checksum: 10c0/9fd83a2d385b13c27418659c0ef4e1d8935f8f2e5630106c31301e0903e4ef9ab667cccf0c481ebd75657d52b861828eac46f9e263d93a6609de3b4d59870e29
   languageName: node
   linkType: hard
 

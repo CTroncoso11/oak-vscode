@@ -2,6 +2,16 @@
 
 All notable changes to Oak Diagrams for VS Code.
 
+## [0.2.3] - 2027-01-02
+
+### Fixes
+
+- The card with the data of a packet can go a little farther from it, over or under, to leave the boxes free. Before, it could hide the name of a box.
+
+### Internal
+
+- Built on oak-format 0.13.3.
+
 ## [0.2.2] - 2027-01-02
 
 ### Highlights
@@ -85,6 +95,7 @@ code --install-extension ctroncoso.oak-diagrams
 
 The `oak-diagrams.vsix` file of this release is for a manual install.
 
+[0.2.3]: https://github.com/CTroncoso11/oak-vscode/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/CTroncoso11/oak-vscode/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/CTroncoso11/oak-vscode/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0
