@@ -1,7 +1,7 @@
 import type { FromWorker } from './web.ts';
 
-/** A file of the engine: its layout or some of its icons. */
-export type FileName = 'elk.wasm' | `icons/${number}.js`;
+/** A file of the engine, with some of its icons. */
+export type FileName = `icons/${number}.js`;
 
 interface Asked {
   file: Promise<Uint8Array>;

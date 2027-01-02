@@ -6,16 +6,14 @@ import { OAK, ROOT, engine } from '../build/engine.ts';
 const DIST = join(ROOT, 'dist');
 
 /** The extension reads the other files of the engine; the preview has it inside, and only shares the icons. */
-const NOT_USED = new Set(['embedded.js', 'oak-format.js', 'react.js']);
+const NOT_USED = new Set(['editor.js', 'embedded.js', 'oak-format.js', 'react.js']);
 
-/** In a browser the icons come one file at a time, and the layout for Node is not used. */
+/** In a browser the icons come one file at a time. */
 const partsForWeb: Plugin = {
   name: 'oak-parts-for-web',
   resolveId(source) {
-    if (source.endsWith('/icons.js')) return join(ROOT, 'src/worker/icons.ts');
-    return source.endsWith('/elk-node.js') ? '\0oak-nothing' : null;
+    return source.endsWith('/icons.js') ? join(ROOT, 'src/worker/icons.ts') : null;
   },
-  load: (id) => (id === '\0oak-nothing' ? 'export default "";' : null),
 };
 
 async function bundle(input: InputOptions, output: OutputOptions): Promise<void> {

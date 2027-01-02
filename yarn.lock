@@ -2698,7 +2698,7 @@ __metadata:
     "@vscode/vsce": "npm:^4.1.1"
     jsonc-parser: "npm:3.3.1"
     markdown-it: "npm:^15.3.0"
-    oak-format: "npm:0.10.0"
+    oak-format: "npm:0.13.2"
     playwright: "npm:^1.66.1"
     rolldown: "npm:^1.6.0"
     tsx: "npm:^4.23.18"
@@ -2709,18 +2709,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"oak-format@npm:0.10.0":
-  version: 0.10.0
-  resolution: "oak-format@npm:0.10.0"
+"oak-format@npm:0.13.2":
+  version: 0.13.2
+  resolution: "oak-format@npm:0.13.2"
   peerDependencies:
-    "@openedges/elk-layout": 0.12.7
     jsonc-parser: ^3.3.1
     react: ">=18"
     simple-icons: ^16.41.0
     zod: ^4.6.7
   peerDependenciesMeta:
-    "@openedges/elk-layout":
-      optional: true
     jsonc-parser:
       optional: true
     react:
@@ -2729,7 +2726,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/e0ad58074140d0293be993b85bfd8656dbe82918a7a7f451859b5b6c003fe2b3dccbf5e6ebe85baac05d8cda84d81168087644e22cd542eb58d450ca7193c2ed
+  checksum: 10c0/c846621376881b93165be1c85f321a2608812750c7d9a87f2938e51a68eab428824d35b7e79e529652c8e680665d91055e42e7747efa9b52d674b6e0b63f3f24
   languageName: node
   linkType: hard
 

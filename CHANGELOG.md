@@ -2,6 +2,26 @@
 
 All notable changes to Oak Diagrams for VS Code.
 
+## [0.2.2] - 2027-01-02
+
+### Highlights
+
+- **New layout engine.** oak-format 0.13.2 places the boxes and the lines with its own engine, written in Rust, and ELK is not used anymore. In the tests of oak-format, drawings have half the line crossings, and a flow of 50 boxes is ready about 6 times sooner.
+- **Boxes stay in place while you write.** When the text of a file with its preview open changes, its boxes stay as near as they can to where they were.
+
+### Fixes
+
+- A walkthrough with some brand icons, like the one of Amazon CloudFront, no longer shows an error in place of the drawing.
+- The moving lines of a sankey show when you point at its bands.
+
+### Upgrading
+
+- **Your drawings will look different.** The boxes of flow, architecture, ER, class and state diagrams can be in other places, and some drawings are larger. Your `.oak` files need no changes.
+
+### Internal
+
+- The extension for the browser does not ask for `elk.wasm` anymore: the layout comes inside the engine.
+
 ## [0.2.1] - 2026-12-31
 
 ### Highlights
@@ -65,5 +85,6 @@ code --install-extension ctroncoso.oak-diagrams
 
 The `oak-diagrams.vsix` file of this release is for a manual install.
 
+[0.2.2]: https://github.com/CTroncoso11/oak-vscode/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/CTroncoso11/oak-vscode/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/CTroncoso11/oak-vscode/releases/tag/0.2.0
